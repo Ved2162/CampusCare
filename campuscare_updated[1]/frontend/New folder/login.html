@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - CampusCare</title>
+    <meta name="description" content="Login to CampusCare - Campus Complaint Management System">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <!-- AOS Animation Library -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="auth.css">
+</head>
+<body class="bg-background text-foreground">
+    <!-- Background Pattern -->
+    <div class="auth-background">
+        <div class="auth-pattern"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="auth-container">
+        <!-- Left Side - Branding -->
+        <div class="auth-branding" data-aos="fade-right">
+            <div class="auth-brand-content">
+                <div class="flex items-center gap-3 mb-8">
+                    <div class="w-12 h-12 rounded-xl logo-container">
+                        <img src="campuscare.jpeg" alt="CampusCare Logo">
+                    </div>
+                    <h1 class="text-3xl font-bold gradient-text">CampusCare</h1>
+                </div>
+                
+                <h2 class="text-4xl font-bold mb-4">Welcome Back!</h2>
+                <p class="text-xl text-muted-foreground mb-8">
+                    Sign in to your account and continue managing campus complaints efficiently.
+                </p>
+                
+                <div class="auth-features">
+                    <div class="auth-feature">
+                        <div class="auth-feature-icon">
+                            <i data-lucide="shield-check" class="h-6 w-6"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold">Secure Access</h3>
+                            <p class="text-sm text-muted-foreground">Your data is protected with enterprise-grade security</p>
+                        </div>
+                    </div>
+                    
+                    <div class="auth-feature">
+                        <div class="auth-feature-icon">
+                            <i data-lucide="zap" class="h-6 w-6"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold">Fast & Reliable</h3>
+                            <p class="text-sm text-muted-foreground">Lightning-fast performance for better productivity</p>
+                        </div>
+                    </div>
+                    
+                    <div class="auth-feature">
+                        <div class="auth-feature-icon">
+                            <i data-lucide="users" class="h-6 w-6"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold">Team Collaboration</h3>
+                            <p class="text-sm text-muted-foreground">Work together seamlessly across departments</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side - Login Form -->
+        <div class="auth-form-container" data-aos="fade-left">
+            <div class="auth-form-card">
+                <div class="auth-form-header">
+                    <h2 class="text-2xl font-bold mb-2">Sign In</h2>
+                    <p class="text-muted-foreground">Enter your credentials to access your account</p>
+                </div>
+
+                <form id="login-form" class="auth-form">
+                    <div class="form-group">
+                        <label for="email" class="form-label">
+                            <i data-lucide="mail" class="h-4 w-4"></i>
+                            Email Address
+                        </label>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            name="email" 
+                            class="form-input" 
+                            placeholder="Enter your email"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password" class="form-label">
+                            <i data-lucide="lock" class="h-4 w-4"></i>
+                            Password
+                        </label>
+                        <div class="password-input-container">
+                            <input 
+                                type="password" 
+                                id="password" 
+                                name="password" 
+                                class="form-input" 
+                                placeholder="Enter your password"
+                                required
+                            >
+                            <button type="button" class="password-toggle" onclick="togglePassword('password')">
+                                <i data-lucide="eye" class="h-4 w-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-options">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="remember-me" name="remember">
+                            <span class="checkmark"></span>
+                            <span class="checkbox-label">Remember me</span>
+                        </label>
+                        
+                        <a href="#" class="forgot-password">Forgot password?</a>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-full auth-submit-btn">
+                        <span class="btn-text">Sign In</span>
+                        <div class="btn-loader hidden">
+                            <div class="spinner"></div>
+                        </div>
+                    </button>
+                </form>
+
+
+                <div class="auth-footer">
+                    <p class="text-center text-muted-foreground">
+                        Don't have an account? 
+                        <a href="register.html" class="auth-link">Sign up here</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Theme Toggle -->
+    <button id="theme-toggle" class="theme-toggle-btn">
+        <i data-lucide="moon" class="h-5 w-5 theme-icon"></i>
+    </button>
+
+    <!-- JavaScript -->
+    <script src="auth.js"></script>
+</body>
+</html>

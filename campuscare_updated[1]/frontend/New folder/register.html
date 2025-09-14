@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - CampusCare</title>
+    <meta name="description" content="Create your CampusCare account - Campus Complaint Management System">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <!-- AOS Animation Library -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="auth.css">
+</head>
+<body class="bg-background text-foreground">
+    <!-- Background Pattern -->
+    <div class="auth-background">
+        <div class="auth-pattern"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="auth-container">
+        <!-- Left Side - Branding -->
+        <div class="auth-branding" data-aos="fade-right">
+            <div class="auth-brand-content">
+                <div class="flex items-center gap-3 mb-8">
+                    <div class="w-12 h-12 rounded-xl logo-container">
+                        <img src="campuscare.jpeg" alt="CampusCare Logo">
+                    </div>
+                    <h1 class="text-3xl font-bold gradient-text">CampusCare</h1>
+                </div>
+                
+                <h2 class="text-4xl font-bold mb-4">Join CampusCare!</h2>
+                <p class="text-xl text-muted-foreground mb-8">
+                    Create your account and start managing campus complaints with our comprehensive platform.
+                </p>
+                
+                <div class="auth-features">
+                    <div class="auth-feature">
+                        <div class="auth-feature-icon">
+                            <i data-lucide="trending-up" class="h-6 w-6"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold">Track Progress</h3>
+                            <p class="text-sm text-muted-foreground">Monitor complaint resolution in real-time</p>
+                        </div>
+                    </div>
+                    
+                    <div class="auth-feature">
+                        <div class="auth-feature-icon">
+                            <i data-lucide="bell" class="h-6 w-6"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold">Smart Notifications</h3>
+                            <p class="text-sm text-muted-foreground">Stay updated with instant alerts and reminders</p>
+                        </div>
+                    </div>
+                    
+                    <div class="auth-feature">
+                        <div class="auth-feature-icon">
+                            <i data-lucide="bar-chart-3" class="h-6 w-6"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold">Analytics Dashboard</h3>
+                            <p class="text-sm text-muted-foreground">Gain insights with comprehensive reporting</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side - Registration Form -->
+        <div class="auth-form-container" data-aos="fade-left">
+            <div class="auth-form-card">
+                <div class="auth-form-header">
+                    <h2 class="text-2xl font-bold mb-2">Create Account</h2>
+                    <p class="text-muted-foreground">Fill in your details to get started</p>
+                </div>
+
+                <form id="register-form" class="auth-form">
+                    <div class="form-group">
+                        <label for="fullName" class="form-label">
+                            <i data-lucide="user" class="h-4 w-4"></i>
+                            Full Name
+                        </label>
+                        <input 
+                            type="text" 
+                            id="fullName" 
+                            name="fullName" 
+                            class="form-input" 
+                            placeholder="Enter your full name"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email" class="form-label">
+                            <i data-lucide="mail" class="h-4 w-4"></i>
+                            Email Address
+                        </label>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            name="email" 
+                            class="form-input" 
+                            placeholder="Enter your email"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password" class="form-label">
+                            <i data-lucide="lock" class="h-4 w-4"></i>
+                            Password
+                        </label>
+                        <div class="password-input-container">
+                            <input 
+                                type="password" 
+                                id="password" 
+                                name="password" 
+                                class="form-input" 
+                                placeholder="Create a strong password"
+                                required
+                            >
+                            <button type="button" class="password-toggle" onclick="togglePassword('password')">
+                                <i data-lucide="eye" class="h-4 w-4"></i>
+                            </button>
+                        </div>
+                        <div class="password-strength" id="password-strength">
+                            <div class="strength-bar">
+                                <div class="strength-fill" id="strength-fill"></div>
+                            </div>
+                            <span class="strength-text" id="strength-text">Password strength</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmPassword" class="form-label">
+                            <i data-lucide="lock" class="h-4 w-4"></i>
+                            Confirm Password
+                        </label>
+                        <div class="password-input-container">
+                            <input 
+                                type="password" 
+                                id="confirmPassword" 
+                                name="confirmPassword" 
+                                class="form-input" 
+                                placeholder="Confirm your password"
+                                required
+                            >
+                            <button type="button" class="password-toggle" onclick="togglePassword('confirmPassword')">
+                                <i data-lucide="eye" class="h-4 w-4"></i>
+                            </button>
+                        </div>
+                        <div class="password-match" id="password-match">
+                            <i data-lucide="check-circle" class="h-4 w-4 text-success hidden"></i>
+                            <i data-lucide="x-circle" class="h-4 w-4 text-destructive hidden"></i>
+                            <span class="match-text">Passwords must match</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="department" class="form-label">
+                            <i data-lucide="building" class="h-4 w-4"></i>
+                            Department
+                        </label>
+                        <select id="department" name="department" class="form-select" required>
+                            <option value="">Select your department</option>
+                            <option value="it">IT Services</option>
+                            <option value="facilities">Facilities Management</option>
+                            <option value="academic">Academic Affairs</option>
+                            <option value="student">Student Services</option>
+                            <option value="dining">Dining Services</option>
+                            <option value="security">Security</option>
+                            <option value="maintenance">Maintenance</option>
+                            <option value="library">Library Services</option>
+                            <option value="health">Health Services</option>
+                            <option value="finance">Finance</option>
+                            <option value="hr">Human Resources</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="role" class="form-label">
+                            <i data-lucide="user-check" class="h-4 w-4"></i>
+                            Role
+                        </label>
+                        <select id="role" name="role" class="form-select" required>
+                            <option value="">Select your role</option>
+                            <option value="student">Student</option>
+                            <option value="staff">Staff</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="terms" name="terms" required>
+                            <span class="checkmark"></span>
+                            <span class="checkbox-label">
+                                I agree to the <a href="#" class="auth-link">Terms of Service</a> and <a href="#" class="auth-link">Privacy Policy</a>
+                            </span>
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="newsletter" name="newsletter">
+                            <span class="checkmark"></span>
+                            <span class="checkbox-label">
+                                Subscribe to our newsletter for updates and tips
+                            </span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-full auth-submit-btn">
+                        <span class="btn-text">Create Account</span>
+                        <div class="btn-loader hidden">
+                            <div class="spinner"></div>
+                        </div>
+                    </button>
+                </form>
+
+
+                <div class="auth-footer">
+                    <p class="text-center text-muted-foreground">
+                        Already have an account? 
+                        <a href="login.html" class="auth-link">Sign in here</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Theme Toggle -->
+    <button id="theme-toggle" class="theme-toggle-btn">
+        <i data-lucide="moon" class="h-5 w-5 theme-icon"></i>
+    </button>
+
+    <!-- JavaScript -->
+    <script src="auth.js"></script>
+</body>
+</html>

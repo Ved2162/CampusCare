@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusCare Demo - How to Use</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .demo-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+        }
+        .demo-step {
+            background: hsl(var(--card));
+            border: 1px solid hsl(var(--border));
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .demo-step h3 {
+            color: hsl(var(--primary));
+            margin-bottom: 1rem;
+        }
+        .demo-button {
+            display: inline-block;
+            background: hsl(var(--primary));
+            color: hsl(var(--primary-foreground));
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            text-decoration: none;
+            margin: 0.5rem 0.5rem 0.5rem 0;
+            transition: all 0.2s;
+        }
+        .demo-button:hover {
+            background: hsl(var(--primary-dark));
+            transform: translateY(-2px);
+        }
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+        .feature-list li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid hsl(var(--border));
+        }
+        .feature-list li:last-child {
+            border-bottom: none;
+        }
+        .feature-list li::before {
+            content: "✓";
+            color: hsl(var(--success));
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+    </style>
+</head>
+<body class="bg-background text-foreground">
+    <div class="demo-container">
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold gradient-text mb-4">CampusCare Demo</h1>
+            <p class="text-xl text-muted-foreground">Complete Campus Complaint Management System</p>
+        </div>
+
+        <div class="demo-step">
+            <h3>🚀 Getting Started</h3>
+            <p>Start your journey with CampusCare by choosing one of these entry points:</p>
+            <a href="login.html" class="demo-button">Login Page</a>
+            <a href="register.html" class="demo-button">Registration Page</a>
+            <a href="index.html" class="demo-button">Dashboard (Direct Access)</a>
+        </div>
+
+        <div class="demo-step">
+            <h3>📝 Add New Complaints</h3>
+            <p>Once you're in the dashboard, you can add new complaints in multiple ways:</p>
+            <ul class="feature-list">
+                <li>Click the "New Complaint" button in the sidebar</li>
+                <li>Use the "Submit New Complaint" button in the complaints section</li>
+                <li>Click the floating action button (FAB) on mobile devices</li>
+            </ul>
+            <p><strong>Form Fields:</strong> Title, Category, Department, Location, Priority, Description</p>
+        </div>
+
+        <div class="demo-step">
+            <h3>📊 Manage Complaints</h3>
+            <p>Each complaint card has three action buttons:</p>
+            <ul class="feature-list">
+                <li><strong>👁️ View:</strong> See full complaint details</li>
+                <li><strong>⚡ Quick Actions:</strong> Mark as In Progress or Resolved</li>
+                <li><strong>⋯ More Actions:</strong> Edit, Assign, or Delete complaint</li>
+            </ul>
+        </div>
+
+        <div class="demo-step">
+            <h3>🔍 Filter & Search</h3>
+            <p>Use the powerful filtering system to find specific complaints:</p>
+            <ul class="feature-list">
+                <li>Search by title, description, department, or category</li>
+                <li>Filter by status (All, Pending, In Progress, Resolved, Closed)</li>
+                <li>Filter by priority (All, Low, Medium, High, Critical)</li>
+                <li>Sort by date, priority, or status</li>
+            </ul>
+        </div>
+
+        <div class="demo-step">
+            <h3>📈 Dashboard Analytics</h3>
+            <p>The dashboard provides real-time insights:</p>
+            <ul class="feature-list">
+                <li>Live statistics that update when you add/modify complaints</li>
+                <li>Interactive charts showing complaint distribution</li>
+                <li>Monthly trends and department analysis</li>
+                <li>Category breakdown and status distribution</li>
+            </ul>
+        </div>
+
+        <div class="demo-step">
+            <h3>💾 Data Persistence</h3>
+            <p>All your data is stored locally in your browser:</p>
+            <ul class="feature-list">
+                <li>Complaints are saved automatically when you add/edit them</li>
+                <li>Data persists between browser sessions</li>
+                <li>Dashboard statistics update in real-time</li>
+                <li>No server required - everything works offline</li>
+            </ul>
+        </div>
+
+        <div class="demo-step">
+            <h3>📱 Responsive Design</h3>
+            <p>CampusCare works perfectly on all devices:</p>
+            <ul class="feature-list">
+                <li>Desktop: Full sidebar navigation and detailed views</li>
+                <li>Tablet: Optimized layout with collapsible sidebar</li>
+                <li>Mobile: Touch-friendly interface with FAB for quick actions</li>
+                <li>Dark/Light theme support with system preference detection</li>
+            </ul>
+        </div>
+
+        <div class="demo-step">
+            <h3>🎯 Try These Features</h3>
+            <p>Here are some things to try to see the system in action:</p>
+            <ul class="feature-list">
+                <li>Add a new complaint and watch the dashboard stats update</li>
+                <li>Change a complaint status and see the real-time updates</li>
+                <li>Use the search and filters to find specific complaints</li>
+                <li>Edit a complaint to modify its details</li>
+                <li>Assign a complaint to a team member</li>
+                <li>Delete a complaint and see the stats adjust</li>
+                <li>Switch between light and dark themes</li>
+                <li>Test the responsive design by resizing your browser</li>
+            </ul>
+        </div>
+
+        <div class="text-center mt-8">
+            <a href="index.html" class="demo-button" style="font-size: 1.1rem; padding: 0.75rem 2rem;">
+                🚀 Start Using CampusCare
+            </a>
+        </div>
+    </div>
+</body>
+</html>

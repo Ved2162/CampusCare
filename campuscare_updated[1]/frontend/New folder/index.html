@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusCare - Campus Complaint Management System</title>
+    <meta name="description" content="Streamline campus life with CampusCare - a comprehensive complaint management system for students, faculty, and staff. Report issues, track progress, and improve campus experience.">
+    <meta name="author" content="CampusCare Team">
+    <meta name="keywords" content="campus, complaints, management, university, college, student services, facilities, IT support">
+
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:title" content="CampusCare - Campus Complaint Management System">
+    <meta property="og:description" content="Streamline campus life with CampusCare - report issues, track progress, and improve campus experience.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://lovable.dev/opengraph-image-p98pqg.png">
+
+    <!-- Twitter Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@campuscare">
+    <meta name="twitter:title" content="CampusCare - Campus Complaint Management">
+    <meta name="twitter:description" content="Streamline campus life with comprehensive complaint management">
+    <meta name="twitter:image" content="https://lovable.dev/opengraph-image-p98pqg.png">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- AOS Animation Library -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-background text-foreground">
+    <!-- Authentication Check Script -->
+    <script>
+        // Check authentication before loading the page
+        (function() {
+            // Import auth functions from auth.js
+            const userDataManager = {
+                getCurrentUser: function() {
+                    try {
+                        const user = localStorage.getItem('campuscare-current-user');
+                        return user ? JSON.parse(user) : null;
+                    } catch (error) {
+                        console.error('Error getting current user:', error);
+                        return null;
+                    }
+                },
+                isLoggedIn: function() {
+                    return this.getCurrentUser() !== null;
+                }
+            };
+
+            // Check if user is logged in
+            if (!userDataManager.isLoggedIn()) {
+                // Redirect to login page
+                window.location.href = 'login.html';
+            }
+        })();
+    </script>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="glass-card p-8 text-center" data-aos="zoom-in">
+            <div class="loader-spinner mx-auto mb-4"></div>
+            <h2 class="text-xl font-semibold mb-2">Loading CampusCare</h2>
+            <p class="text-muted-foreground">Preparing your dashboard...</p>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="nav-glass sticky top-0 z-40 w-full" data-aos="slide-down">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo and Mobile Menu -->
+                <div class="flex items-center gap-4">
+                    
+                    <!-- Mobile Menu Button (Sidebar Toggle) -->
+                    <button id="mobile-menu-button" class="btn btn-ghost animate-hover-lift">
+                        <i data-lucide="menu" class="h-5 w-5"></i>
+                    </button>
+                    
+                    <div class="flex items-center gap-3 cursor-pointer hover-scale">
+                        <div class="w-8 h-8 rounded-lg logo-container">
+                            <img src="campuscare.jpeg" alt="CampusCare Logo">
+                        </div>
+                        <h1 class="text-xl font-bold gradient-text">CampusCare</h1>
+                    </div>
+                </div>
+
+                <!-- Desktop Search -->
+                <div class="hidden md:flex flex-1 max-w-md mx-8">
+                    <div class="relative w-full">
+                        <i data-lucide="search" class="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground"></i>
+                        <input 
+                            type="search" 
+                            id="search-input"
+                            placeholder="Search complaints... (⌘K)"
+                            class="search-input pl-10 w-full"
+                        >
+                    </div>
+                </div>
+
+                <!-- Right Actions -->
+                <div class="flex items-center gap-2">
+                    <!-- Mobile Search Toggle -->
+                    <button id="mobile-search-btn" class="btn btn-ghost md:hidden">
+                        <i data-lucide="search" class="h-5 w-5"></i>
+                    </button>
+
+                    <!-- Theme Toggle -->
+                    <button id="theme-toggle" class="btn btn-ghost animate-hover-lift">
+                        <i data-lucide="moon" class="h-5 w-5 theme-icon"></i>
+                    </button>
+
+                    <!-- Notifications -->
+                    <div class="relative">
+                        <button id="notification-btn" class="btn btn-ghost animate-hover-lift relative">
+                            <i data-lucide="bell" class="h-5 w-5"></i>
+                            <div id="notification-badge" class="notification-badge hidden">0</div>
+                        </button>
+                        <!-- Notification Dropdown -->
+                        <div id="notification-dropdown" class="notification-dropdown hidden">
+                            <div class="notification-header">
+                                <h3 class="notification-title">Notifications</h3>
+                                <button id="mark-all-read" class="notification-mark-all">Mark all read</button>
+                            </div>
+                            <div id="notification-list" class="notification-list">
+                                <div class="notification-empty">
+                                    <i data-lucide="bell-off" class="h-8 w-8"></i>
+                                    <p>No new notifications</p>
+                                </div>
+                            </div>
+                            <div class="notification-footer">
+                                <a href="#" class="notification-view-all">View all notifications</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Profile -->
+                    <div class="relative">
+                        <button id="profile-menu-btn" class="btn btn-ghost animate-hover-lift">
+                            <i data-lucide="user" class="h-5 w-5"></i>
+                        </button>
+                        <!-- Profile Dropdown -->
+                        <div id="profile-dropdown" class="profile-dropdown hidden">
+                            <div class="profile-dropdown-content">
+                                <div class="profile-info">
+                                    <div class="profile-avatar">
+                                        <i data-lucide="user" class="h-6 w-6"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium">John Doe</p>
+                                        <p class="text-xs text-muted-foreground">john.doe@campus.edu</p>
+                                    </div>
+                                </div>
+                                <div class="profile-divider"></div>
+                                <a href="#" class="profile-menu-item">
+                                    <i data-lucide="user" class="h-4 w-4"></i>
+                                    Profile Settings
+                                </a>
+                                <a href="#" class="profile-menu-item">
+                                    <i data-lucide="settings" class="h-4 w-4"></i>
+                                    Preferences
+                                </a>
+                                <a href="#" class="profile-menu-item">
+                                    <i data-lucide="help-circle" class="h-4 w-4"></i>
+                                    Help & Support
+                                </a>
+                                <div class="profile-divider"></div>
+                                <a href="#" class="profile-menu-item text-destructive" data-logout>
+                                    <i data-lucide="log-out" class="h-4 w-4"></i>
+                                    Sign Out
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Search Overlay -->
+    <div id="mobile-search-overlay" class="mobile-search-overlay hidden">
+        <div class="glass-card m-4 mt-8" data-aos="slide-down">
+            <div class="flex items-center gap-3 p-4">
+                <i data-lucide="search" class="h-5 w-5 text-muted-foreground"></i>
+                <input 
+                    type="search" 
+                    id="mobile-search-input"
+                    placeholder="Search complaints..."
+                    class="flex-1 border-0 bg-transparent focus:outline-none"
+                >
+                <button id="close-mobile-search" class="btn btn-ghost">
+                    <i data-lucide="x" class="h-4 w-4"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar glass-card border-r" data-aos="slide-right">
+            <div class="sidebar-content flex flex-col h-full p-6">
+                <!-- Quick Actions -->
+                <div class="mb-6" data-aos="fade-up" data-aos-delay="200">
+                <button id="new-complaint-btn" class="btn btn-primary w-full glass-primary animate-hover-lift">
+                    <i data-lucide="plus" class="h-4 w-4 mr-2"></i>
+                    New Complaint
+                </button>
+                </div>
+
+                <!-- Main Navigation -->
+                <nav class="flex-1">
+                    <div class="space-y-2" data-aos="fade-up" data-aos-delay="300">
+                        <button class="nav-item active" data-tab="dashboard">
+                            <i data-lucide="home" class="h-5 w-5 mr-3"></i>
+                            Dashboard
+                        </button>
+                        <button class="nav-item" data-tab="complaints">
+                            <i data-lucide="file-text" class="h-5 w-5 mr-3"></i>
+                            <span class="student-only">My Complaints</span>
+                            <span class="staff-only">Complaints</span>
+                        </button>
+                        <button class="nav-item staff-only" data-tab="analytics">
+                            <i data-lucide="bar-chart-3" class="h-5 w-5 mr-3"></i>
+                            Analytics
+                        </button>
+                        <button class="nav-item student-only" data-tab="my-department">
+                            <i data-lucide="building" class="h-5 w-5 mr-3"></i>
+                            My Department
+                        </button>
+                        <button class="nav-item staff-only" data-tab="departments">
+                            <i data-lucide="users" class="h-5 w-5 mr-3"></i>
+                            Departments
+                        </button>
+                        <button class="nav-item" data-tab="calendar">
+                            <i data-lucide="calendar" class="h-5 w-5 mr-3"></i>
+                            Calendar
+                        </button>
+                        <button class="nav-item staff-only" data-tab="archive">
+                            <i data-lucide="archive" class="h-5 w-5 mr-3"></i>
+                            Archive
+                        </button>
+                    </div>
+                </nav>
+
+                <!-- Bottom Navigation -->
+                <div class="space-y-2 pt-4 border-t border-border" data-aos="fade-up" data-aos-delay="500">
+                    <button class="nav-item" data-tab="settings">
+                        <i data-lucide="settings" class="h-5 w-5 mr-3"></i>
+                        Settings
+                    </button>
+                    <button class="nav-item" data-tab="help">
+                        <i data-lucide="help-circle" class="h-5 w-5 mr-3"></i>
+                        Help & Support
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+    <!-- Main Content Container -->
+    <div class="flex">
+        <!-- Main Content -->
+        <main id="main-content" class="main-content flex-1 p-6 md:p-8 max-w-full overflow-hidden">
+            <!-- Dashboard Content -->
+            <div id="dashboard-content" class="tab-content active">
+                <div class="space-y-8">
+                    <div data-aos="fade-up">
+                        <h1 class="text-3xl font-bold mb-2">Dashboard</h1>
+                        <p class="text-muted-foreground">Welcome back! Here's what's happening on campus today.</p>
+                    </div>
+
+                    <!-- Stats Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <!-- Staff Stats -->
+                        <div class="stat-card glass-card animate-hover-lift staff-only" data-aos="zoom-in" data-aos-delay="100">
+                            <div class="flex items-center justify-between">
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-muted-foreground mb-1">Total Complaints</p>
+                                    <p class="text-3xl font-bold counter" data-target="1247">0</p>
+                                    <div class="flex items-center mt-2">
+                                        <span class="text-sm font-medium text-success">+12.5%</span>
+                                        <span class="text-xs text-muted-foreground ml-1">from last month</span>
+                                    </div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-background/50 text-primary">
+                                    <i data-lucide="file-text" class="h-6 w-6"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card glass-card animate-hover-lift staff-only" data-aos="zoom-in" data-aos-delay="200">
+                            <div class="flex items-center justify-between">
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-muted-foreground mb-1">Pending Review</p>
+                                    <p class="text-3xl font-bold counter" data-target="89">0</p>
+                                    <div class="flex items-center mt-2">
+                                        <span class="text-sm font-medium text-destructive">-8.2%</span>
+                                        <span class="text-xs text-muted-foreground ml-1">from last month</span>
+                                    </div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-background/50 text-warning">
+                                    <i data-lucide="clock" class="h-6 w-6"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card glass-card animate-hover-lift staff-only" data-aos="zoom-in" data-aos-delay="300">
+                            <div class="flex items-center justify-between">
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-muted-foreground mb-1">Resolved</p>
+                                    <p class="text-3xl font-bold counter" data-target="1098">0</p>
+                                    <div class="flex items-center mt-2">
+                                        <span class="text-sm font-medium text-success">+18.7%</span>
+                                        <span class="text-xs text-muted-foreground ml-1">from last month</span>
+                                    </div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-background/50 text-success">
+                                    <i data-lucide="check-circle" class="h-6 w-6"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card glass-card animate-hover-lift staff-only" data-aos="zoom-in" data-aos-delay="400">
+                            <div class="flex items-center justify-between">
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-muted-foreground mb-1">Critical Issues</p>
+                                    <p class="text-3xl font-bold counter" data-target="23">0</p>
+                                    <div class="flex items-center mt-2">
+                                        <span class="text-sm font-medium text-success">-15.4%</span>
+                                        <span class="text-xs text-muted-foreground ml-1">from last month</span>
+                                    </div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-background/50 text-destructive">
+                                    <i data-lucide="alert-triangle" class="h-6 w-6"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Student Stats -->
+                        <div class="stat-card glass-card animate-hover-lift student-only" data-aos="zoom-in" data-aos-delay="100">
+                            <div class="flex items-center justify-between">
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-muted-foreground mb-1">My Complaints</p>
+                                    <p class="text-3xl font-bold counter" data-target="5">0</p>
+                                    <div class="flex items-center mt-2">
+                                        <span class="text-sm font-medium text-primary">+2</span>
+                                        <span class="text-xs text-muted-foreground ml-1">this month</span>
+                                    </div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-background/50 text-primary">
+                                    <i data-lucide="file-text" class="h-6 w-6"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card glass-card animate-hover-lift student-only" data-aos="zoom-in" data-aos-delay="200">
+                            <div class="flex items-center justify-between">
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-muted-foreground mb-1">Pending</p>
+                                    <p class="text-3xl font-bold counter" data-target="2">0</p>
+                                    <div class="flex items-center mt-2">
+                                        <span class="text-sm font-medium text-warning">In Review</span>
+                                    </div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-background/50 text-warning">
+                                    <i data-lucide="clock" class="h-6 w-6"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card glass-card animate-hover-lift student-only" data-aos="zoom-in" data-aos-delay="300">
+                            <div class="flex items-center justify-between">
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-muted-foreground mb-1">Resolved</p>
+                                    <p class="text-3xl font-bold counter" data-target="3">0</p>
+                                    <div class="flex items-center mt-2">
+                                        <span class="text-sm font-medium text-success">Recently</span>
+                                    </div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-background/50 text-success">
+                                    <i data-lucide="check-circle" class="h-6 w-6"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card glass-card animate-hover-lift student-only" data-aos="zoom-in" data-aos-delay="400">
+                            <div class="flex items-center justify-between">
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-muted-foreground mb-1">Response Time</p>
+                                    <p class="text-3xl font-bold counter" data-target="2">0</p>
+                                    <div class="flex items-center mt-2">
+                                        <span class="text-sm font-medium text-success">days avg</span>
+                                    </div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-background/50 text-info">
+                                    <i data-lucide="zap" class="h-6 w-6"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Staff Charts -->
+                        <div class="glass-card staff-only" data-aos="fade-up" data-aos-delay="100">
+                            <h3 class="text-lg font-semibold mb-4">Complaint Status Distribution</h3>
+                            <div class="chart-container">
+                                <canvas id="status-chart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="glass-card staff-only" data-aos="fade-up" data-aos-delay="200">
+                            <h3 class="text-lg font-semibold mb-4">Monthly Trend</h3>
+                            <div class="chart-container">
+                                <canvas id="trend-chart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="glass-card staff-only" data-aos="fade-up" data-aos-delay="300">
+                            <h3 class="text-lg font-semibold mb-4">Complaints by Department</h3>
+                            <div class="chart-container">
+                                <canvas id="department-chart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="glass-card staff-only" data-aos="fade-up" data-aos-delay="400">
+                            <h3 class="text-lg font-semibold mb-4">Issues by Category</h3>
+                            <div class="chart-container">
+                                <canvas id="category-chart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Student Charts -->
+                        <div class="glass-card student-only" data-aos="fade-up" data-aos-delay="100">
+                            <h3 class="text-lg font-semibold mb-4">My Complaint Status</h3>
+                            <div class="chart-container">
+                                <canvas id="my-status-chart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="glass-card student-only" data-aos="fade-up" data-aos-delay="200">
+                            <h3 class="text-lg font-semibold mb-4">Response Time Trend</h3>
+                            <div class="chart-container">
+                                <canvas id="response-time-chart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="glass-card student-only" data-aos="fade-up" data-aos-delay="300">
+                            <h3 class="text-lg font-semibold mb-4">My Department Activity</h3>
+                            <div class="chart-container">
+                                <canvas id="my-department-chart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="glass-card student-only" data-aos="fade-up" data-aos-delay="400">
+                            <h3 class="text-lg font-semibold mb-4">Recent Activity</h3>
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between p-3 bg-background/50 rounded-lg">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-2 h-2 bg-success rounded-full"></div>
+                                        <span class="text-sm">Complaint #1234 resolved</span>
+                                    </div>
+                                    <span class="text-xs text-muted-foreground">2 days ago</span>
+                                </div>
+                                <div class="flex items-center justify-between p-3 bg-background/50 rounded-lg">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-2 h-2 bg-warning rounded-full"></div>
+                                        <span class="text-sm">Complaint #1235 in progress</span>
+                                    </div>
+                                    <span class="text-xs text-muted-foreground">1 week ago</span>
+                                </div>
+                                <div class="flex items-center justify-between p-3 bg-background/50 rounded-lg">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-2 h-2 bg-primary rounded-full"></div>
+                                        <span class="text-sm">New complaint submitted</span>
+                                    </div>
+                                    <span class="text-xs text-muted-foreground">3 days ago</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Complaints Content -->
+            <div id="complaints-content" class="tab-content">
+                <div class="space-y-6">
+                    <div class="flex items-center justify-between">
+                        <div data-aos="fade-right">
+                            <h1 class="text-3xl font-bold mb-2">Complaints</h1>
+                            <p class="text-muted-foreground">Manage and track all campus complaints.</p>
+                        </div>
+                        <button id="desktop-new-complaint" class="btn btn-primary glass-primary animate-hover-lift hidden md:block" data-aos="fade-left">
+                            Submit New Complaint
+                        </button>
+                    </div>
+
+                    <!-- Filters -->
+                    <div class="glass-card flex flex-wrap gap-4 items-center justify-between" data-aos="fade-up">
+                        <div class="flex flex-wrap gap-4 items-center">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="filter" class="h-4 w-4 text-muted-foreground"></i>
+                                <span class="text-sm font-medium">Filters:</span>
+                            </div>
+                            
+                            <select id="filter-status" class="select">
+                                <option value="all">All Status</option>
+                                <option value="pending">Pending</option>
+                                <option value="in-progress">In Progress</option>
+                                <option value="resolved">Resolved</option>
+                                <option value="closed">Closed</option>
+                            </select>
+
+                            <select id="filter-priority" class="select">
+                                <option value="all">All Priority</option>
+                                <option value="low">Low</option>
+                                <option value="medium">Medium</option>
+                                <option value="high">High</option>
+                                <option value="critical">Critical</option>
+                            </select>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-medium">Sort by:</span>
+                            <select id="sort-by" class="select">
+                                <option value="date">Date</option>
+                                <option value="priority">Priority</option>
+                                <option value="status">Status</option>
+                            </select>
+                            
+                            <button id="sort-order" class="btn btn-outline">
+                                <i data-lucide="sort-desc" class="h-4 w-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Results Count -->
+                    <div id="results-count" class="text-sm text-muted-foreground" data-aos="fade-up"></div>
+
+                    <!-- Complaints List -->
+                    <div id="complaints-list" class="space-y-4"></div>
+                </div>
+            </div>
+
+            <!-- My Department Content (Student Only) -->
+            <div id="my-department-content" class="tab-content">
+                <div class="space-y-6">
+                    <div data-aos="fade-up">
+                        <h1 class="text-3xl font-bold mb-2">My Department</h1>
+                        <p class="text-muted-foreground">View complaints and activities in your department.</p>
+                    </div>
+
+                    <!-- Department Stats -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="glass-card" data-aos="fade-up" data-aos-delay="100">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-muted-foreground mb-1">Total Complaints</p>
+                                    <p class="text-2xl font-bold">24</p>
+                                </div>
+                                <div class="p-3 rounded-xl bg-background/50 text-primary">
+                                    <i data-lucide="file-text" class="h-6 w-6"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass-card" data-aos="fade-up" data-aos-delay="200">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-muted-foreground mb-1">Active Issues</p>
+                                    <p class="text-2xl font-bold">8</p>
+                                </div>
+                                <div class="p-3 rounded-xl bg-background/50 text-warning">
+                                    <i data-lucide="clock" class="h-6 w-6"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass-card" data-aos="fade-up" data-aos-delay="300">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-muted-foreground mb-1">Resolved</p>
+                                    <p class="text-2xl font-bold">16</p>
+                                </div>
+                                <div class="p-3 rounded-xl bg-background/50 text-success">
+                                    <i data-lucide="check-circle" class="h-6 w-6"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Department Activity -->
+                    <div class="glass-card" data-aos="fade-up" data-aos-delay="400">
+                        <h3 class="text-lg font-semibold mb-4">Recent Department Activity</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between p-4 bg-background/50 rounded-lg">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-2 h-2 bg-success rounded-full"></div>
+                                    <div>
+                                        <p class="font-medium">WiFi connectivity issue resolved</p>
+                                        <p class="text-sm text-muted-foreground">IT Services • 2 hours ago</p>
+                                    </div>
+                                </div>
+                                <span class="text-xs text-success font-medium">Resolved</span>
+                            </div>
+                            <div class="flex items-center justify-between p-4 bg-background/50 rounded-lg">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-2 h-2 bg-warning rounded-full"></div>
+                                    <div>
+                                        <p class="font-medium">Library printer maintenance</p>
+                                        <p class="text-sm text-muted-foreground">Library Services • 1 day ago</p>
+                                    </div>
+                                </div>
+                                <span class="text-xs text-warning font-medium">In Progress</span>
+                            </div>
+                            <div class="flex items-center justify-between p-4 bg-background/50 rounded-lg">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-2 h-2 bg-primary rounded-full"></div>
+                                    <div>
+                                        <p class="font-medium">Dining hall menu complaint</p>
+                                        <p class="text-sm text-muted-foreground">Dining Services • 2 days ago</p>
+                                    </div>
+                                </div>
+                                <span class="text-xs text-primary font-medium">Pending</span>
+                            </div>
+                            <div class="flex items-center justify-between p-4 bg-background/50 rounded-lg">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-2 h-2 bg-info rounded-full"></div>
+                                    <div>
+                                        <p class="font-medium">Campus security patrol update</p>
+                                        <p class="text-sm text-muted-foreground">Security • 3 days ago</p>
+                                    </div>
+                                </div>
+                                <span class="text-xs text-info font-medium">Updated</span>
+                            </div>
+                            <div class="flex items-center justify-between p-4 bg-background/50 rounded-lg">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-2 h-2 bg-success rounded-full"></div>
+                                    <div>
+                                        <p class="font-medium">Classroom AC repair completed</p>
+                                        <p class="text-sm text-muted-foreground">Facilities • 4 days ago</p>
+                                    </div>
+                                </div>
+                                <span class="text-xs text-success font-medium">Resolved</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="glass-card" data-aos="fade-up" data-aos-delay="500">
+                        <h3 class="text-lg font-semibold mb-4">Quick Actions</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <button class="flex items-center gap-3 p-4 bg-background/50 rounded-lg hover:bg-background/70 transition-colors">
+                                <div class="p-2 rounded-lg bg-primary/10 text-primary">
+                                    <i data-lucide="plus" class="h-5 w-5"></i>
+                                </div>
+                                <div class="text-left">
+                                    <p class="font-medium">Submit New Complaint</p>
+                                    <p class="text-sm text-muted-foreground">Report an issue quickly</p>
+                                </div>
+                            </button>
+                            <button class="flex items-center gap-3 p-4 bg-background/50 rounded-lg hover:bg-background/70 transition-colors">
+                                <div class="p-2 rounded-lg bg-info/10 text-info">
+                                    <i data-lucide="search" class="h-5 w-5"></i>
+                                </div>
+                                <div class="text-left">
+                                    <p class="font-medium">Track Complaint</p>
+                                    <p class="text-sm text-muted-foreground">Check status by ID</p>
+                                </div>
+                            </button>
+                            <button class="flex items-center gap-3 p-4 bg-background/50 rounded-lg hover:bg-background/70 transition-colors">
+                                <div class="p-2 rounded-lg bg-warning/10 text-warning">
+                                    <i data-lucide="calendar" class="h-5 w-5"></i>
+                                </div>
+                                <div class="text-left">
+                                    <p class="font-medium">View Calendar</p>
+                                    <p class="text-sm text-muted-foreground">Check maintenance schedule</p>
+                                </div>
+                            </button>
+                            <button class="flex items-center gap-3 p-4 bg-background/50 rounded-lg hover:bg-background/70 transition-colors">
+                                <div class="p-2 rounded-lg bg-success/10 text-success">
+                                    <i data-lucide="help-circle" class="h-5 w-5"></i>
+                                </div>
+                                <div class="text-left">
+                                    <p class="font-medium">Get Help</p>
+                                    <p class="text-sm text-muted-foreground">Contact support</p>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Content -->
+            <div id="analytics-content" class="tab-content">
+                <div class="space-y-6">
+                    <div data-aos="fade-up">
+                        <h1 class="text-3xl font-bold mb-2">Analytics</h1>
+                        <p class="text-muted-foreground">Detailed insights and trends analysis.</p>
+                    </div>
+                    
+                    <!-- Same charts as dashboard -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="glass-card" data-aos="fade-up" data-aos-delay="100">
+                            <h3 class="text-lg font-semibold mb-4">Status Distribution</h3>
+                            <div class="chart-container">
+                                <canvas id="analytics-status-chart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="glass-card" data-aos="fade-up" data-aos-delay="200">
+                            <h3 class="text-lg font-semibold mb-4">Monthly Trends</h3>
+                            <div class="chart-container">
+                                <canvas id="analytics-trend-chart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="glass-card" data-aos="fade-up" data-aos-delay="300">
+                            <h3 class="text-lg font-semibold mb-4">Department Analysis</h3>
+                            <div class="chart-container">
+                                <canvas id="analytics-department-chart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="glass-card" data-aos="fade-up" data-aos-delay="400">
+                            <h3 class="text-lg font-semibold mb-4">Category Breakdown</h3>
+                            <div class="chart-container">
+                                <canvas id="analytics-category-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calendar Content -->
+            <div id="calendar-content" class="tab-content">
+                <div class="space-y-6">
+                    <div data-aos="fade-up">
+                        <h1 class="text-3xl font-bold mb-2">Calendar</h1>
+                        <p class="text-muted-foreground">View complaint submission dates and campus events.</p>
+                    </div>
+
+                    <!-- Calendar Navigation -->
+                    <div class="glass-card" data-aos="fade-up" data-aos-delay="100">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold">Complaint Calendar</h3>
+                            <div class="flex items-center gap-4">
+                                <button id="prev-month" class="btn btn-ghost p-2">
+                                    <i data-lucide="chevron-left" class="h-4 w-4"></i>
+                                </button>
+                                <h4 id="current-month" class="text-lg font-semibold">December 2024</h4>
+                                <button id="next-month" class="btn btn-ghost p-2">
+                                    <i data-lucide="chevron-right" class="h-4 w-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Calendar Grid -->
+                        <div class="calendar-container">
+                            <!-- Day Headers -->
+                            <div class="calendar-header">
+                                <div class="calendar-day-header">Sun</div>
+                                <div class="calendar-day-header">Mon</div>
+                                <div class="calendar-day-header">Tue</div>
+                                <div class="calendar-day-header">Wed</div>
+                                <div class="calendar-day-header">Thu</div>
+                                <div class="calendar-day-header">Fri</div>
+                                <div class="calendar-day-header">Sat</div>
+                            </div>
+
+                            <!-- Calendar Days -->
+                            <div id="calendar-days" class="calendar-days">
+                                <!-- Days will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Complaint Legend -->
+                    <div class="glass-card" data-aos="fade-up" data-aos-delay="200">
+                        <h3 class="text-lg font-semibold mb-4">Legend</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-4 h-4 rounded-full bg-primary"></div>
+                                <span class="text-sm">New Complaints</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-4 h-4 rounded-full bg-warning"></div>
+                                <span class="text-sm">In Progress</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-4 h-4 rounded-full bg-success"></div>
+                                <span class="text-sm">Resolved</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-4 h-4 rounded-full bg-destructive"></div>
+                                <span class="text-sm">Critical Issues</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Monthly Statistics -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="glass-card" data-aos="fade-up" data-aos-delay="300">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-muted-foreground mb-1">This Month</p>
+                                    <p class="text-2xl font-bold" id="monthly-complaints">0</p>
+                                </div>
+                                <div class="p-3 rounded-xl bg-background/50 text-primary">
+                                    <i data-lucide="calendar" class="h-6 w-6"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass-card" data-aos="fade-up" data-aos-delay="400">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-muted-foreground mb-1">This Week</p>
+                                    <p class="text-2xl font-bold" id="weekly-complaints">0</p>
+                                </div>
+                                <div class="p-3 rounded-xl bg-background/50 text-info">
+                                    <i data-lucide="calendar-days" class="h-6 w-6"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass-card" data-aos="fade-up" data-aos-delay="500">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-muted-foreground mb-1">Today</p>
+                                    <p class="text-2xl font-bold" id="daily-complaints">0</p>
+                                </div>
+                                <div class="p-3 rounded-xl bg-background/50 text-success">
+                                    <i data-lucide="calendar-check" class="h-6 w-6"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Content -->
+            <div id="settings-content" class="tab-content">
+                <div class="space-y-6">
+                    <div data-aos="fade-up">
+                        <h1 class="text-3xl font-bold mb-2">Settings</h1>
+                        <p class="text-muted-foreground">Manage your profile and preferences.</p>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Profile Uploader -->
+                        <div class="glass-card" data-aos="fade-up" data-aos-delay="100">
+                            <h3 class="text-lg font-semibold mb-4">Profile Picture</h3>
+                            
+                            <div class="flex flex-col items-center space-y-4">
+                                <!-- Image Preview -->
+                                <div class="relative">
+                                    <div id="profile-preview" class="w-32 h-32 rounded-full overflow-hidden border-4 border-primary/20 bg-gradient-to-br from-primary/10 to-secondary/10 flex items-center justify-center">
+                                        <i data-lucide="user" class="h-16 w-16 text-muted-foreground"></i>
+                                    </div>
+                                    
+                                    <button id="remove-image" class="absolute -top-2 -right-2 w-8 h-8 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition-transform hidden">
+                                        <i data-lucide="x" class="h-4 w-4"></i>
+                                    </button>
+                                </div>
+
+                                <!-- Upload Area -->
+                                <div id="upload-area" class="w-full max-w-md p-6 border-2 border-dashed border-border hover:border-primary/50 rounded-xl transition-all duration-300 cursor-pointer">
+                                    <div class="text-center space-y-3">
+                                        <i data-lucide="upload" class="h-8 w-8 mx-auto text-muted-foreground"></i>
+                                        
+                                        <div>
+                                            <p class="text-sm font-medium">Drag & drop your image here</p>
+                                            <p class="text-xs text-muted-foreground mt-1">Or click to browse (PNG, JPG, GIF up to 5MB)</p>
+                                        </div>
+                                        
+                                        <button class="btn btn-outline animate-hover-lift">
+                                            <i data-lucide="camera" class="h-4 w-4 mr-2"></i>
+                                            Choose File
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Hidden File Input -->
+                                <input type="file" id="file-input" accept="image/*" class="hidden">
+
+                                <!-- Instructions -->
+                                <div class="text-center">
+                                    <p class="text-xs text-muted-foreground">Recommended: Square image, at least 200x200 pixels</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Additional Settings -->
+                        <div class="glass-card" data-aos="fade-up" data-aos-delay="200">
+                            <h3 class="text-lg font-semibold mb-4">Preferences</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <label class="text-sm font-medium">Dark Mode</label>
+                                    <input type="checkbox" id="dark-mode-toggle" class="toggle">
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <label class="text-sm font-medium">Email Notifications</label>
+                                    <input type="checkbox" id="email-notifications" class="toggle" checked>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <label class="text-sm font-medium">Push Notifications</label>
+                                    <input type="checkbox" id="push-notifications" class="toggle">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Help & Support Content -->
+            <div id="help-content" class="tab-content">
+                <div class="space-y-8">
+                    <!-- Header -->
+                    <div data-aos="fade-up">
+                        <h1 class="text-3xl font-bold mb-2">Help & Support</h1>
+                        <p class="text-muted-foreground">Get help with CampusCare and find answers to common questions.</p>
+                    </div>
+
+                    <!-- Quick Help Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" data-aos="fade-up" data-aos-delay="100">
+                        <!-- Getting Started -->
+                        <div class="glass-card p-6 hover:shadow-lg transition-all duration-300">
+                            <div class="flex items-center mb-4">
+                                <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mr-4">
+                                    <i data-lucide="play-circle" class="h-6 w-6 text-primary"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold">Getting Started</h3>
+                            </div>
+                            <p class="text-muted-foreground mb-4">New to CampusCare? Learn the basics of submitting and managing complaints.</p>
+                            <button class="btn btn-outline btn-sm" onclick="showHelpSection('getting-started')">
+                                View Guide
+                            </button>
+                        </div>
+
+                        <!-- FAQ -->
+                        <div class="glass-card p-6 hover:shadow-lg transition-all duration-300">
+                            <div class="flex items-center mb-4">
+                                <div class="w-12 h-12 bg-blue-500/10 rounded-lg flex items-center justify-center mr-4">
+                                    <i data-lucide="help-circle" class="h-6 w-6 text-blue-500"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold">Frequently Asked Questions</h3>
+                            </div>
+                            <p class="text-muted-foreground mb-4">Find quick answers to the most common questions about CampusCare.</p>
+                            <button class="btn btn-outline btn-sm" onclick="showHelpSection('faq')">
+                                View FAQ
+                            </button>
+                        </div>
+
+                        <!-- Contact Support -->
+                        <div class="glass-card p-6 hover:shadow-lg transition-all duration-300">
+                            <div class="flex items-center mb-4">
+                                <div class="w-12 h-12 bg-green-500/10 rounded-lg flex items-center justify-center mr-4">
+                                    <i data-lucide="message-circle" class="h-6 w-6 text-green-500"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold">Contact Support</h3>
+                            </div>
+                            <p class="text-muted-foreground mb-4">Need more help? Get in touch with our support team.</p>
+                            <button class="btn btn-outline btn-sm" onclick="showHelpSection('contact')">
+                                Contact Us
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Help Content Sections -->
+                    <div id="help-sections">
+                        <!-- Getting Started Section -->
+                        <div id="getting-started-section" class="help-section hidden">
+                            <div class="glass-card p-8" data-aos="fade-up">
+                                <div class="flex items-center justify-between mb-6">
+                                    <h2 class="text-2xl font-bold">Getting Started with CampusCare</h2>
+                                    <button class="btn btn-ghost btn-sm" onclick="hideHelpSection()">
+                                        <i data-lucide="x" class="h-4 w-4"></i>
+                                    </button>
+                                </div>
+                                
+                                <div class="space-y-6">
+                                    <div>
+                                        <h3 class="text-lg font-semibold mb-3">1. Submitting a Complaint</h3>
+                                        <ol class="list-decimal list-inside space-y-2 text-muted-foreground">
+                                            <li>Click the "New Complaint" button in the sidebar</li>
+                                            <li>Fill out the complaint form with all required information</li>
+                                            <li>Select the appropriate category and priority level</li>
+                                            <li>Provide a detailed description of the issue</li>
+                                            <li>Submit the complaint and wait for confirmation</li>
+                                        </ol>
+                                    </div>
+
+                                    <div>
+                                        <h3 class="text-lg font-semibold mb-3">2. Tracking Your Complaints</h3>
+                                        <ul class="list-disc list-inside space-y-2 text-muted-foreground">
+                                            <li>View all your complaints in the "My Complaints" section</li>
+                                            <li>Check the status of each complaint (Pending, In Progress, Resolved)</li>
+                                            <li>Receive notifications when your complaint status changes</li>
+                                            <li>View detailed information about each complaint</li>
+                                        </ul>
+                                    </div>
+
+                                    <div>
+                                        <h3 class="text-lg font-semibold mb-3">3. Understanding Status Updates</h3>
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <div class="flex items-center space-x-3">
+                                                <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                                                <span class="text-sm"><strong>Pending:</strong> Awaiting review</span>
+                                            </div>
+                                            <div class="flex items-center space-x-3">
+                                                <div class="w-3 h-3 bg-blue-500 rounded-full"></div>
+                                                <span class="text-sm"><strong>In Progress:</strong> Being addressed</span>
+                                            </div>
+                                            <div class="flex items-center space-x-3">
+                                                <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                                                <span class="text-sm"><strong>Resolved:</strong> Issue fixed</span>
+                                            </div>
+                                            <div class="flex items-center space-x-3">
+                                                <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+                                                <span class="text-sm"><strong>Rejected:</strong> Not applicable</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- FAQ Section -->
+                        <div id="faq-section" class="help-section hidden">
+                            <div class="glass-card p-8" data-aos="fade-up">
+                                <div class="flex items-center justify-between mb-6">
+                                    <h2 class="text-2xl font-bold">Frequently Asked Questions</h2>
+                                    <button class="btn btn-ghost btn-sm" onclick="hideHelpSection()">
+                                        <i data-lucide="x" class="h-4 w-4"></i>
+                                    </button>
+                                </div>
+                                
+                                <div class="space-y-6">
+                                    <div class="border-b border-border pb-4">
+                                        <h3 class="text-lg font-semibold mb-2">How do I submit a complaint?</h3>
+                                        <p class="text-muted-foreground">Click the "New Complaint" button in the sidebar, fill out the form with all required details, and submit. You'll receive a confirmation and tracking number.</p>
+                                    </div>
+
+                                    <div class="border-b border-border pb-4">
+                                        <h3 class="text-lg font-semibold mb-2">How long does it take to resolve a complaint?</h3>
+                                        <p class="text-muted-foreground">Resolution time depends on the priority and complexity of the issue. High priority complaints are typically addressed within 24-48 hours, while lower priority issues may take 3-7 days.</p>
+                                    </div>
+
+                                    <div class="border-b border-border pb-4">
+                                        <h3 class="text-lg font-semibold mb-2">Can I edit or cancel my complaint after submitting?</h3>
+                                        <p class="text-muted-foreground">You can only edit complaints that are still in "Pending" status. Once a complaint is "In Progress" or "Resolved", it cannot be modified. Contact support if you need to make changes.</p>
+                                    </div>
+
+                                    <div class="border-b border-border pb-4">
+                                        <h3 class="text-lg font-semibold mb-2">How will I be notified about updates?</h3>
+                                        <p class="text-muted-foreground">You'll receive notifications through the bell icon in the header, email notifications (if enabled), and toast notifications when status changes occur.</p>
+                                    </div>
+
+                                    <div class="border-b border-border pb-4">
+                                        <h3 class="text-lg font-semibold mb-2">What types of complaints can I submit?</h3>
+                                        <p class="text-muted-foreground">You can submit complaints about technical issues, maintenance problems, safety concerns, academic issues, dining services, administrative problems, and more.</p>
+                                    </div>
+
+                                    <div class="border-b border-border pb-4">
+                                        <h3 class="text-lg font-semibold mb-2">Is my personal information secure?</h3>
+                                        <p class="text-muted-foreground">Yes, all personal information is encrypted and stored securely. Only authorized staff members can access complaint details, and your privacy is protected according to our data protection policies.</p>
+                                    </div>
+
+                                    <div>
+                                        <h3 class="text-lg font-semibold mb-2">What should I do if I can't access my account?</h3>
+                                        <p class="text-muted-foreground">If you're having trouble logging in, try resetting your password or contact the IT support team. Make sure you're using the correct email address and check your internet connection.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Contact Support Section -->
+                        <div id="contact-section" class="help-section hidden">
+                            <div class="glass-card p-8" data-aos="fade-up">
+                                <div class="flex items-center justify-between mb-6">
+                                    <h2 class="text-2xl font-bold">Contact Support</h2>
+                                    <button class="btn btn-ghost btn-sm" onclick="hideHelpSection()">
+                                        <i data-lucide="x" class="h-4 w-4"></i>
+                                    </button>
+                                </div>
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                    <!-- Contact Information -->
+                                    <div class="space-y-6">
+                                        <h3 class="text-lg font-semibold">Get in Touch</h3>
+                                        
+                                        <div class="space-y-4">
+                                            <div class="flex items-start space-x-3">
+                                                <i data-lucide="mail" class="h-5 w-5 text-primary mt-1"></i>
+                                                <div>
+                                                    <p class="font-medium">Email Support</p>
+                                                    <p class="text-muted-foreground">support@campuscare.edu</p>
+                                                    <p class="text-sm text-muted-foreground">Response within 24 hours</p>
+                                                </div>
+                                            </div>
+
+                                            <div class="flex items-start space-x-3">
+                                                <i data-lucide="phone" class="h-5 w-5 text-primary mt-1"></i>
+                                                <div>
+                                                    <p class="font-medium">Phone Support</p>
+                                                    <p class="text-muted-foreground">+1 (555) 123-4567</p>
+                                                    <p class="text-sm text-muted-foreground">Mon-Fri, 9 AM - 5 PM</p>
+                                                </div>
+                                            </div>
+
+                                            <div class="flex items-start space-x-3">
+                                                <i data-lucide="map-pin" class="h-5 w-5 text-primary mt-1"></i>
+                                                <div>
+                                                    <p class="font-medium">Office Location</p>
+                                                    <p class="text-muted-foreground">Student Services Building</p>
+                                                    <p class="text-sm text-muted-foreground">Room 201, Ground Floor</p>
+                                                </div>
+                                            </div>
+
+                                            <div class="flex items-start space-x-3">
+                                                <i data-lucide="clock" class="h-5 w-5 text-primary mt-1"></i>
+                                                <div>
+                                                    <p class="font-medium">Office Hours</p>
+                                                    <p class="text-muted-foreground">Monday - Friday</p>
+                                                    <p class="text-sm text-muted-foreground">9:00 AM - 5:00 PM</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Quick Contact Form -->
+                                    <div class="space-y-6">
+                                        <h3 class="text-lg font-semibold">Send us a Message</h3>
+                                        
+                                        <form class="space-y-4" onsubmit="handleContactForm(event)">
+                                            <div>
+                                                <label class="block text-sm font-medium mb-2">Subject</label>
+                                                <select class="w-full px-3 py-2 border border-border rounded-lg bg-background" required>
+                                                    <option value="">Select a subject</option>
+                                                    <option value="technical">Technical Issue</option>
+                                                    <option value="account">Account Problem</option>
+                                                    <option value="complaint">Complaint Related</option>
+                                                    <option value="general">General Inquiry</option>
+                                                </select>
+                                            </div>
+
+                                            <div>
+                                                <label class="block text-sm font-medium mb-2">Message</label>
+                                                <textarea 
+                                                    class="w-full px-3 py-2 border border-border rounded-lg bg-background h-24 resize-none" 
+                                                    placeholder="Describe your issue or question..."
+                                                    required
+                                                ></textarea>
+                                            </div>
+
+                                            <button type="submit" class="btn btn-primary w-full">
+                                                Send Message
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Additional Resources -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6" data-aos="fade-up" data-aos-delay="200">
+                        <!-- User Guide -->
+                        <div class="glass-card p-6">
+                            <div class="flex items-center mb-4">
+                                <i data-lucide="book-open" class="h-6 w-6 text-primary mr-3"></i>
+                                <h3 class="text-lg font-semibold">User Guide</h3>
+                            </div>
+                            <p class="text-muted-foreground mb-4">Comprehensive guide covering all CampusCare features and functionality.</p>
+                            <button class="btn btn-outline btn-sm">
+                                <i data-lucide="download" class="h-4 w-4 mr-2"></i>
+                                Download PDF
+                            </button>
+                        </div>
+
+                        <!-- Video Tutorials -->
+                        <div class="glass-card p-6">
+                            <div class="flex items-center mb-4">
+                                <i data-lucide="play" class="h-6 w-6 text-primary mr-3"></i>
+                                <h3 class="text-lg font-semibold">Video Tutorials</h3>
+                            </div>
+                            <p class="text-muted-foreground mb-4">Watch step-by-step video guides for common tasks.</p>
+                            <button class="btn btn-outline btn-sm">
+                                <i data-lucide="external-link" class="h-4 w-4 mr-2"></i>
+                                Watch Videos
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Default Content for other tabs -->
+            <div id="default-content" class="tab-content">
+                <div class="space-y-6">
+                    <div class="glass-card p-12 text-center" data-aos="fade-up">
+                        <h2 class="text-2xl font-bold mb-4">Coming Soon</h2>
+                        <p class="text-muted-foreground">This section is under development.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Floating Action Button (Mobile) -->
+    <button id="fab" class="fab hidden">
+        <i data-lucide="plus" class="h-6 w-6"></i>
+    </button>
+
+    <!-- Sidebar Overlay (Mobile) -->
+    <div id="sidebar-overlay" class="sidebar-overlay hidden"></div>
+
+    <!-- CampusCare AI Chatbot -->
+    <div id="chatbot-container" class="chatbot-container">
+        <!-- Floating Chat Button -->
+        <button id="chatbot-toggle" class="chatbot-toggle">
+            <div class="chatbot-icon">
+                <img src="campuscare.jpeg" alt="CampusCare AI" class="chatbot-avatar">
+                <div class="chatbot-status-indicator"></div>
+            </div>
+            <div class="chatbot-text">
+                <span class="chatbot-title">Ask CampusCare AI</span>
+                <span class="chatbot-subtitle">Get instant help</span>
+            </div>
+        </button>
+
+        <!-- Chat Panel -->
+        <div id="chatbot-panel" class="chatbot-panel hidden">
+            <!-- Chat Header -->
+            <div class="chatbot-header">
+                <div class="chatbot-header-info">
+                    <img src="campuscare.jpeg" alt="CampusCare AI" class="chatbot-header-avatar">
+                    <div>
+                        <h3 class="chatbot-header-title">CampusCare AI</h3>
+                        <p class="chatbot-header-subtitle">Your campus assistant</p>
+                    </div>
+                </div>
+                <div class="chatbot-header-actions">
+                    <button id="chatbot-minimize" class="chatbot-minimize-btn">
+                        <i data-lucide="minus" class="h-4 w-4"></i>
+                    </button>
+                    <button id="chatbot-close" class="chatbot-close-btn">
+                        <i data-lucide="x" class="h-4 w-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Chat Messages -->
+            <div id="chatbot-messages" class="chatbot-messages">
+                <div class="chatbot-welcome">
+                    <div class="chatbot-welcome-icon">
+                        <i data-lucide="message-circle" class="h-8 w-8"></i>
+                    </div>
+                    <h4>Welcome to CampusCare AI!</h4>
+                    <p>I'm here to help you with JG University Ahmedabad related questions, academic issues, campus facilities, and complaints. How can I assist you today?</p>
+                </div>
+            </div>
+
+            <!-- Chat Input -->
+            <div class="chatbot-input-container">
+                <div class="chatbot-input-wrapper">
+                    <input 
+                        type="text" 
+                        id="chatbot-input" 
+                        class="chatbot-input" 
+                        placeholder="Type your message..."
+                        maxlength="500"
+                    >
+                    <button id="chatbot-send" class="chatbot-send-btn" disabled>
+                        <i data-lucide="send" class="h-4 w-4"></i>
+                    </button>
+                </div>
+                <div class="chatbot-input-footer">
+                    <span class="chatbot-typing-indicator hidden" id="chatbot-typing">
+                        <i data-lucide="loader-2" class="h-3 w-3 animate-spin"></i>
+                        AI is typing...
+                    </span>
+                    <span class="chatbot-character-count">
+                        <span id="chatbot-char-count">0</span>/500
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="auth.js"></script>
+    <script src="style.js"></script>
+</body>
+</html>
